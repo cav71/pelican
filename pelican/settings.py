@@ -584,13 +584,18 @@ def configure_settings(settings: Settings) -> Settings:
 
     # lookup the theme in "pelican/themes" if the given one doesn't exist
     if not os.path.isdir(settings["THEME"]):
-        theme_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "themes", settings["THEME"]
-        )
-        if os.path.exists(theme_path):
-            settings["THEME"] = theme_path
+        theme_dirs = [
+            Path(settings["PATH"]) / "themes",
+            Path(__file__).absolute() / "themes",
+        ]
+        theme_path = None
+        for theme_dir in theme_dirs:
+            theme_path = theme_dir / settings["THEME"]
+            if theme_path.exists():
+                break
         else:
             raise Exception("Could not find the theme {}".format(settings["THEME"]))
+        settings["THEME"] = str(theme_path)
 
     # standardize strings to lowercase strings
     for key in ["DEFAULT_LANG"]:
